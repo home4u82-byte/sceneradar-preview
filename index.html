@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E%F0%9F%93%A1%3C/text%3E%3C/svg%3E">
+<title>📡 씬레이더 공용 대시보드 — 영드 저작권 안전/위험 · 리뷰 채널 · 삭제·단속 레이더</title>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="gh" id="gh">
+  <div class="gh-row">
+    <a class="brand" href="#works" aria-label="씬레이더 홈"><span class="brand-ico">📡</span><span class="brand-ko">씬레이더</span><span class="brand-en">SceneRadar</span></a>
+    <label class="gsearch">
+      <span class="gs-ico" aria-hidden="true">🔍</span>
+      <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="작품 · 초성(ㄷㄲㅂ) · 배우 · 배역 · 배급사 · 채널 검색">
+      <kbd>/</kbd>
+    </label>
+    <div class="chips" id="sysChips" aria-live="polite"></div>
+  </div>
+  <nav class="tabs" role="tablist" aria-label="씬레이더 메뉴">
+    <button type="button" role="tab" data-tab="works">🗂️ 작품 안전 도감</button>
+    <button type="button" role="tab" data-tab="channels">📺 영드 리뷰 채널</button>
+    <button type="button" role="tab" data-tab="rankings">🏆 주간 채널 동향</button>
+    <button type="button" role="tab" data-tab="mindmap">🕸️ 결 마인드맵</button>
+    <button type="button" role="tab" data-tab="ott">📡 OTT 신작 &amp; 징검다리</button>
+    <button type="button" role="tab" data-tab="vanish">🚨 실시간 삭제·단속 레이더</button>
+  </nav>
+  <div class="pbar" id="platformBar" role="group" aria-label="OTT·방송사·배급사 분류"></div>
+  <div class="pbar sub" id="platformSub" role="group" aria-label="세부 분류" hidden></div>
+</header>
+
+<div class="conn" id="conn" hidden></div>
+
+<main id="main">
+  <!-- 탭 1: 전체 작품 & 안전폴더 -->
+  <section class="tab" id="tab-works" data-tab="works">
+    <div class="works-layout">
+      <aside class="side" id="worksSide">
+        <div class="side-block">
+          <div class="side-h">🗂️ 안전 / 위험 폴더 <small>01_안전 · 02_위험 2분류</small></div>
+          <div id="folderTree" class="tree"></div>
+        </div>
+        <div class="side-block">
+          <div class="side-h">🎨 7대 분위기 결</div>
+          <div id="toneChips" class="pills"></div>
+        </div>
+        <div class="side-block">
+          <div class="side-h">🏢 권리사별 <small>실제 방송사·OTT 이름(JTBC·MBN·tvN·티빙 …)</small></div>
+          <div id="rightsChips" class="pills"></div>
+          <div id="rightsSub" class="pills sub" hidden></div>
+        </div>
+      </aside>
+      <div class="works-main">
+        <div class="toolbar">
+          <div class="seg" id="safetySeg" role="group" aria-label="안전도(2분류)">
+            <button type="button" data-v="all" class="on">전체</button>
+            <button type="button" data-v="safe">🟢 안전</button>
+            <button type="button" data-v="risk">🔴·⛔ 위험</button>
+            <button type="button" data-v="unverified" hidden>⛔ 확인불가</button>
+          </div>
+          <div class="seg sm" id="kindSeg" role="group" aria-label="종류">
+            <button type="button" data-v="all" class="on">전체</button>
+            <button type="button" data-v="drama">📺 드라마</button>
+            <button type="button" data-v="movie">🎬 영화</button>
+          </div>
+          <select id="sortSel" aria-label="정렬">
+            <option value="recent">수집 영상 많은 순</option>
+            <option value="views">최고 조회수순</option>
+            <option value="flatline">심정지(경쟁 적음)순</option>
+            <option value="year">연도순</option>
+          </select>
+          <div class="seg sm" id="viewSeg" role="group" aria-label="보기">
+            <button type="button" data-v="card" class="on">▦ 카드</button>
+            <button type="button" data-v="table">☰ 표</button>
+          </div>
+        </div>
+        <div class="active-filters" id="activeFilters"></div>
+        <div id="worksList" class="cards"></div>
+        <div class="more-row"><button type="button" class="btn" id="worksMore" hidden>더 보기</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 탭 2: 채널 아카이브 -->
+  <section class="tab" id="tab-channels" data-tab="channels" hidden>
+    <div class="bigseg" id="chSafetySeg" role="group" aria-label="채널 구분">
+      <button type="button" data-v="all" class="on"><b>전체 채널</b><small>추적 중인 모든 영드 채널</small></button>
+      <button type="button" data-v="safe" class="g"><b>🟢 안전 작품 주력 채널</b><small>안전 작품을 주로 다루는 채널</small></button>
+      <button type="button" data-v="danger" class="r"><b>🔴 위험 작품 취급 채널</b><small>위험·금지 작품을 다루는 채널</small></button>
+    </div>
+    <div class="toolbar">
+      <div class="seg sm" id="chLenSeg" role="group" aria-label="영상 길이 성향">
+        <button type="button" data-v="all" class="on">전체</button>
+        <button type="button" data-v="midform_only">⏱️ 미드폼 전문(1~3분)</button>
+        <button type="button" data-v="shorts_only">⚡ 1분미만 쇼츠</button>
+        <button type="button" data-v="mixed">🔀 혼합</button>
+        <button type="button" data-v="long_gt180">🎞️ 3분+</button>
+      </div>
+      <select id="chSort" aria-label="정렬">
+        <option value="recent_uploads">최근 7일 업로드 많은 순</option>
+        <option value="works_count">다룬 작품 수순</option>
+        <option value="midform_pct">미드폼 비중순</option>
+        <option value="avg_duration">평균 길이순</option>
+      </select>
+    </div>
+    <div id="chList" class="cards ch-cards"></div>
+  </section>
+
+  <!-- 탭 3: 주간 랭킹 -->
+  <section class="tab" id="tab-rankings" data-tab="rankings" hidden>
+    <p class="hint" id="rankNote"></p>
+    <div class="seg" id="rankLenSeg" role="group" aria-label="채널 길이 성향">
+      <button type="button" data-v="all" class="on">전체</button>
+      <button type="button" data-v="midform_only">⏱️ 미드폼 전문(1~3분)</button>
+      <button type="button" data-v="shorts_only">⚡ 1분미만 쇼츠</button>
+    </div>
+    <div class="rank-cols">
+      <div class="rank-col"><h3 id="rankAH">🔥 최근 7일 활발한 영드 리뷰 채널 <small>업로드 편수·다룬 작품</small></h3><p class="rank-desc" id="rankADesc"></p><ol id="rankA" class="rank-list"></ol></div>
+      <div class="rank-col" id="rankBCol"><h3>📈 7일간 채널 전체 순증(+Δ) TOP <small>관리자 화면 전용</small></h3><p class="rank-desc" id="rankBDesc"></p><ol id="rankB" class="rank-list"></ol></div>
+    </div>
+  </section>
+
+  <!-- 탭 4: 결 마인드맵 -->
+  <section class="tab" id="tab-mindmap" data-tab="mindmap" hidden>
+    <div class="mm-top">
+      <div class="mm-pick">
+        <input id="mmSearch" type="search" placeholder="🔎 기준 작품 검색 (한글 · 초성 · 배우)" autocomplete="off">
+        <div class="dropdown" id="mmDrop" hidden></div>
+      </div>
+      <label class="tg"><input type="checkbox" id="mmSafeOnly"><span>🟢 안전 작품만 보기</span></label>
+    </div>
+    <div class="trail" id="mmTrail" aria-label="탐색 발자국"></div>
+    <div class="pills" id="mmTones"></div>
+    <div class="mm-stage" id="mmStage">
+      <svg class="mm-svg" id="mmSvg" aria-hidden="true"></svg>
+      <div class="mm-col mm-left" id="mmLeft"></div>
+      <div class="mm-col mm-center" id="mmCenter"></div>
+      <div class="mm-col mm-right" id="mmRight"></div>
+    </div>
+  </section>
+
+  <!-- 탭 5: OTT 신작 레이더 & 징검다리 -->
+  <section class="tab" id="tab-ott" data-tab="ott" hidden>
+    <div class="pills" id="ottFilter"></div>
+    <div class="ott-grid">
+      <div class="panel"><h3>🆕 최근 공개 신작 <small>공개 N일째 · 무태그(배우·댓글)로 포착한 선발대 채널 수</small></h3><div id="ottRecent" class="mini-list"></div></div>
+      <div class="panel"><h3>📅 공개 예정 신작 <small>D-Day · 주연 배우 구작 파묘</small></h3><div id="ottUpcoming" class="mini-list"></div></div>
+    </div>
+    <div class="panel warn"><h3>⚠️ OTT 공개 종료 임박 경보 <small>판권 만료 → 원 배급사 복귀 위험 · D-14 · D-7 · D-1</small></h3><div id="ottExpiring" class="mini-list"></div></div>
+    <div class="panel bridge">
+      <h3>🌉 신작 징검다리 자동 설계기 <small>결 유지 → 톤 피벗 → 신작 주연 배우 구작 예열</small></h3>
+      <form id="bridgeForm" class="bridge-form">
+        <div class="bf-field"><span>출발 · 작품 A</span><div class="mm-pick"><input id="brStart" type="search" placeholder="작품 검색" autocomplete="off"><div class="dropdown" hidden></div></div></div>
+        <div class="bf-arrow">➔</div>
+        <div class="bf-field"><span>목표 · 신작 B</span><div class="mm-pick"><input id="brTarget" type="search" placeholder="작품 검색" autocomplete="off"><div class="dropdown" hidden></div></div></div>
+        <div class="bf-field sm"><span>주차</span><select id="brWeeks"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <label class="tg"><input type="checkbox" id="brSafe" checked><span>🟢 안전만</span></label>
+        <button type="submit" class="btn primary">경로 설계</button>
+      </form>
+      <div id="bridgeOut" class="bridge-out"></div>
+    </div>
+  </section>
+
+  <!-- 탭 6: 실시간 삭제·단속 레이더(공용) -->
+  <section class="tab" id="tab-vanish" data-tab="vanish" hidden>
+    <div class="panel">
+      <div class="vip-h">
+        <h3>🏢 최근 30일 권리사별 삭제·단속 현황판 <small>재확인(2-Strike) 통과한 소멸만 · 재업로드·오탐 제외</small></h3>
+        <button type="button" class="btn sm ghost" id="rfAll" hidden>전체 권리사 보기</button>
+      </div>
+      <div id="emergencyBar"></div>
+      <div id="rightsBoard" class="rights-board"></div>
+    </div>
+    <div class="panel">
+      <div class="vip-h"><h3>🔥 지금 삭제가 몰리는 작품 TOP <small>서로 다른 채널 수 기준 · 24시간 → 30일</small></h3></div>
+      <div id="hotWorks" class="hot-grid"></div>
+    </div>
+    <div class="panel">
+      <div class="vip-h"><h3>🕒 실시간 단속·삭제 기록</h3></div>
+      <ol id="evList" class="timeline"></ol>
+    </div>
+    <div class="panel">
+      <div class="vip-h"><h3>🧭 타채널 위험작 신규 진입 동향 <small>추적 채널이 위험작(🔴·⛔)을 처음 올리기 시작한 순간</small></h3></div>
+      <div id="dangerEntries" class="list"></div>
+    </div>
+  </section>
+</main>
+
+<!-- 상세 드로어 -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" aria-hidden="true" role="dialog" aria-modal="true">
+  <div class="drawer-h"><div id="drawerTitle" class="drawer-title"></div><button type="button" class="x" id="drawerClose" aria-label="닫기">✕</button></div>
+  <div id="drawerBody" class="drawer-body"></div>
+</aside>
+
+<!-- 모달 (설정 · 수집 큐 · 플레이어) -->
+<div class="modal" id="modal" hidden role="dialog" aria-modal="true">
+  <div class="modal-card">
+    <div class="drawer-h"><div id="modalTitle" class="drawer-title"></div><button type="button" class="x" id="modalClose" aria-label="닫기">✕</button></div>
+    <div id="modalBody" class="modal-body"></div>
+  </div>
+</div>
+
+<footer class="foot" id="foot">포스터: TVMaze (CC BY-SA) · KOBIS | 영상·채널 메타데이터: YouTube (측정 시각 기준) · 공개 출처와 자체 판정만 표시합니다</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>window.SCENERADAR_PUBLIC=true;</script>
+<script src="public_adapter.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
